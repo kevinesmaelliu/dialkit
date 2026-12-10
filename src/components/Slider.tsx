@@ -58,9 +58,7 @@ export function Slider({
   // Motion values for imperative animation
   const fillPercent = useMotionValue(percentage);
   const fillWidth = useTransform(fillPercent, (pct) => `${pct}%`);
-  const handleLeft = useTransform(fillPercent, (pct) =>
-    `max(5px, calc(${pct}% - 9px))`
-  );
+  const handleLeft = useTransform(fillPercent, (pct) => `${pct}%`);
 
   // Rubber band motion values
   const rubberStretchPx = useMotionValue(0);
@@ -239,7 +237,7 @@ export function Slider({
     if (isValueHovered && !showInput && !isValueEditable) {
       hoverTimeoutRef.current = setTimeout(() => {
         setIsValueEditable(true);
-      }, 800);
+      }, 0);
     } else if (!isValueHovered && !showInput) {
       if (hoverTimeoutRef.current) {
         clearTimeout(hoverTimeoutRef.current);
@@ -278,12 +276,10 @@ export function Slider({
   };
 
   const handleValueClick = (e: React.MouseEvent) => {
-    if (isValueEditable) {
-      e.stopPropagation();
-      e.preventDefault();
-      setShowInput(true);
-      setInputValue(value.toFixed(decimalsForStep(step)));
-    }
+    e.stopPropagation();
+    e.preventDefault();
+    setShowInput(true);
+    setInputValue(value.toFixed(decimalsForStep(step)));
   };
 
   const handleInputKeyDown = (e: React.KeyboardEvent) => {
@@ -376,6 +372,7 @@ export function Slider({
           className="dialkit-slider-handle"
           style={{
             left: handleLeft,
+            x: '-50%',
             y: '-50%',
           }}
           animate={{
@@ -419,7 +416,8 @@ export function Slider({
             onMouseLeave={() => setIsValueHovered(false)}
             onClick={handleValueClick}
             onMouseDown={(e) => isValueEditable && e.stopPropagation()}
-            style={{ cursor: isValueEditable ? 'text' : 'default' }}
+            style={{ cursor: 'text' }}
+            title="Click to type a value"
           >
             {displayValue}
           </span>

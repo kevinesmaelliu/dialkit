@@ -47,6 +47,39 @@ export function Panel({ panel, defaultOpen = true, inline = false, onOpenChange,
     DialStore.savePreset(panel.id, `Version ${nextNum}`);
   };
 
+  const nestSectionValues = (folderPath: string, sectionValues: Record<string, unknown>) => {
+    const parts = folderPath.split('.');
+    let nested: Record<string, unknown> = sectionValues;
+    for (let i = parts.length - 1; i >= 0; i -= 1) {
+      nested = { [parts[i]]: nested };
+    }
+    return nested;
+  };
+
+  const getSectionValues = (folderPath: string) => {
+    const prefix = `${folderPath}.`;
+    const sectionValues: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(values)) {
+      if (!key.startsWith(prefix)) continue;
+      const rest = key.slice(prefix.length);
+      const parts = rest.split('.');
+      let cur: Record<string, unknown> = sectionValues;
+      for (let i = 0; i < parts.length; i += 1) {
+        const part = parts[i];
+        if (i === parts.length - 1) {
+          cur[part] = value;
+        } else {
+          const existing = cur[part];
+          if (typeof existing !== 'object' || existing === null || Array.isArray(existing)) {
+            cur[part] = {};
+          }
+          cur = cur[part] as Record<string, unknown>;
+        }
+      }
+    }
+    return nestSectionValues(folderPath, sectionValues);
+  };
+
   const handleCopy = () => {
     const jsonStr = JSON.stringify(values, null, 2);
 
@@ -61,6 +94,19 @@ Apply these values as the new defaults in the useDialKit call.`;
     navigator.clipboard.writeText(instruction);
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
+  };
+
+  const handleFolderCopy = (folderPath: string, folderLabel: string) => {
+    const sectionPayload = getSectionValues(folderPath);
+    const jsonStr = JSON.stringify(sectionPayload, null, 2);
+    const instruction = `Update the "${folderLabel}" section in the useDialKit configuration for "${panel.name}" with these values:
+
+\`\`\`json
+${jsonStr}
+\`\`\`
+
+Apply these values as the new defaults for that section in the useDialKit call.`;
+    navigator.clipboard.writeText(instruction);
   };
 
   const handleOpenChange = useCallback((open: boolean) => {
@@ -125,7 +171,12 @@ Apply these values as the new defaults in the useDialKit call.`;
 
       case 'folder':
         return (
-          <Folder key={control.path} title={control.label} defaultOpen={control.defaultOpen ?? true}>
+          <Folder
+            key={control.path}
+            title={control.label}
+            defaultOpen={control.defaultOpen ?? true}
+            onCopy={() => handleFolderCopy(control.path, control.label)}
+          >
             {control.children?.map(renderControl)}
           </Folder>
         );

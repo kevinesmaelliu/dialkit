@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, ReactNode } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ICON_PANEL, ICON_CHEVRON } from '../icons';
+import { ICON_PANEL, ICON_CHEVRON, ICON_CLIPBOARD, ICON_CHECK } from '../icons';
 
 interface FolderProps {
   title: string;
@@ -11,11 +11,13 @@ interface FolderProps {
   onOpenChange?: (isOpen: boolean) => void;
   toolbar?: ReactNode;
   panelHeightOffset?: number;
+  onCopy?: () => void;
 }
 
-export function Folder({ title, children, defaultOpen = true, isRoot = false, inline = false, onOpenChange, toolbar, panelHeightOffset = 10 }: FolderProps) {
+export function Folder({ title, children, defaultOpen = true, isRoot = false, inline = false, onOpenChange, toolbar, panelHeightOffset = 10, onCopy }: FolderProps) {
   const [isOpen, setIsOpen] = useState(defaultOpen);
   const [isCollapsed, setIsCollapsed] = useState(!defaultOpen);
+  const [copied, setCopied] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
   const [contentHeight, setContentHeight] = useState<number | undefined>(undefined);
   const [windowHeight, setWindowHeight] = useState(typeof window !== 'undefined' ? window.innerHeight : 800);
@@ -51,6 +53,14 @@ export function Folder({ title, children, defaultOpen = true, isRoot = false, in
       setIsCollapsed(true);
     }
     onOpenChange?.(next);
+  };
+
+  const handleCopyClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    onCopy?.();
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
   };
 
   const folderContent = (
@@ -89,20 +99,69 @@ export function Folder({ title, children, defaultOpen = true, isRoot = false, in
             </svg>
           )}
           {!isRoot && (
-            <motion.svg
-              className="dialkit-folder-icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              initial={false}
-              animate={{ rotate: isOpen ? 0 : 180 }}
-              transition={{ type: 'spring', visualDuration: 0.35, bounce: 0.15 }}
-            >
-              <path d={ICON_CHEVRON} />
-            </motion.svg>
+            <div className="dialkit-folder-header-actions">
+              {onCopy && (
+                <button
+                  type="button"
+                  className="dialkit-folder-copy"
+                  title={copied ? 'Copied' : 'Copy section parameters'}
+                  onClick={handleCopyClick}
+                  onMouseDown={(e) => e.stopPropagation()}
+                >
+                  <span style={{ position: 'relative', width: 14, height: 14, display: 'block' }}>
+                    <AnimatePresence initial={false} mode="wait">
+                      {copied ? (
+                        <motion.svg
+                          key="check"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          style={{ position: 'absolute', inset: 0, width: 14, height: 14 }}
+                          initial={{ scale: 0.8, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          exit={{ scale: 0.8, opacity: 0 }}
+                          transition={{ duration: 0.08 }}
+                        >
+                          <path d={ICON_CHECK} />
+                        </motion.svg>
+                      ) : (
+                        <motion.svg
+                          key="clipboard"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          style={{ position: 'absolute', inset: 0, width: 14, height: 14 }}
+                          initial={{ scale: 0.8, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          exit={{ scale: 0.8, opacity: 0 }}
+                          transition={{ duration: 0.08 }}
+                        >
+                          <path d={ICON_CLIPBOARD.board} stroke="currentColor" strokeWidth="2" strokeLinejoin="round"/>
+                          <path d={ICON_CLIPBOARD.sparkle} fill="currentColor"/>
+                          <path d={ICON_CLIPBOARD.body} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                        </motion.svg>
+                      )}
+                    </AnimatePresence>
+                  </span>
+                </button>
+              )}
+              <motion.svg
+                className="dialkit-folder-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                initial={false}
+                animate={{ rotate: isOpen ? 0 : 180 }}
+                transition={{ type: 'spring', visualDuration: 0.35, bounce: 0.15 }}
+              >
+                <path d={ICON_CHEVRON} />
+              </motion.svg>
+            </div>
           )}
         </div>
 

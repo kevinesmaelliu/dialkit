@@ -2,7 +2,7 @@
 node_modules/
 
 # Build output (regenerated on install)
-dist/
+# dist committed on v1.3-custom for github: installs
 .svelte-kit/
 
 # Generated artifacts from svelte-package
@@ -21,3 +21,6 @@ src/svelte/theme-css.ts
 .claude-plan.md
 CLAUDE.md
 AGENTS.md
+
+# v1.3-custom ships prebuilt dist for github installs
+!dist/

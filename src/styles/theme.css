@@ -231,6 +231,13 @@
   overflow: hidden;
 }
 
+.dialkit-folder-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
 .dialkit-folder-copy {
   display: flex;
   align-items: center;
@@ -241,6 +248,15 @@
   background: transparent;
   border: none;
   cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+.dialkit-folder:not(.dialkit-folder-root) > .dialkit-folder-header:hover .dialkit-folder-copy,
+.dialkit-folder:not(.dialkit-folder-root) > .dialkit-folder-header:focus-within .dialkit-folder-copy {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .dialkit-folder-copy svg {
