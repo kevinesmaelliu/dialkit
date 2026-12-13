@@ -1,7 +1,7 @@
 {
   "name": "dialkit",
-  "version": "2.3.0",
-  "description": "Live controls for tuning interfaces in React, Solid, Svelte, Vue, Lit, and plain JavaScript",
+  "version": "2.3.1",
+  "description": "Fork of DialKit: expanded-panel drag, section copy, slider UX, and dialkit/tooltips",
   "type": "module",
   "sideEffects": [
     "./dist/lit/index.js"
@@ -104,6 +104,17 @@
       "default": "./dist/svelte/index.js"
     },
     "./styles.css": "./dist/styles.css",
+    "./tooltips": {
+      "import": {
+        "types": "./dist/tooltips/index.d.ts",
+        "default": "./dist/tooltips/index.js"
+      },
+      "require": {
+        "types": "./dist/tooltips/index.d.cts",
+        "default": "./dist/tooltips/index.cjs"
+      }
+    },
+    "./tooltips/styles.css": "./dist/tooltips/styles.css",
     "./vanilla": {
       "import": {
         "types": "./dist/vanilla/index.d.ts",
@@ -210,6 +221,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/joshpuckett/dialkit.git"
-  }
+    "url": "git+https://github.com/kevinesmaelliu/dialkit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kevinesmaelliu/dialkit/issues"
+  },
+  "homepage": "https://github.com/kevinesmaelliu/dialkit#readme"
 }

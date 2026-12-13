@@ -23,13 +23,33 @@ export const PANEL_WIDTH = 280;
 const DRAG_EXCLUSION_SELECTOR = [
   '.dialkit-panel-icon',
   '.dialkit-panel-toolbar',
+  '.dialkit-panel-section-toolbar',
+  '.dialkit-folder-copy',
   'button',
   'input',
   'select',
   'textarea',
   'a',
-  '[role="button"]',
   '[contenteditable="true"]',
+].join(',');
+
+/**
+ * Expanded panels used to exclude `[role="button"]`, but the root header title
+ * row is role=button for collapse — that blocked drag from the only grab surface.
+ * Keep real controls out; allow the header chrome (and empty panel shell) to drag.
+ */
+const CONTROL_DRAG_EXCLUSION_SELECTOR = [
+  DRAG_EXCLUSION_SELECTOR,
+  '.dialkit-control',
+  '.dialkit-slider-wrapper',
+  '.dialkit-labeled-control',
+  '.dialkit-text-control',
+  '.dialkit-color-control',
+  '.dialkit-select-row',
+  '.dialkit-pad',
+  '.dialkit-button',
+  '.dialkit-version-gallery',
+  '.dialkit-folder:not(.dialkit-folder-root) > .dialkit-folder-header',
 ].join(',');
 
 export function getPanelDragHandle(target: EventTarget | null, panel: HTMLElement | null): HTMLElement | null {
@@ -42,12 +62,23 @@ export function getPanelDragHandle(target: EventTarget | null, panel: HTMLElemen
     return inner;
   }
 
+  if (target.closest(CONTROL_DRAG_EXCLUSION_SELECTOR)) return null;
+
   const header = target.closest<HTMLElement>('.dialkit-panel-header');
-  if (!header || !inner.contains(header)) return null;
+  if (header && inner.contains(header)) return header;
 
-  if (target.closest(DRAG_EXCLUSION_SELECTOR)) return null;
+  // Empty chrome / padding on the expanded shell — same reposition as header drag.
+  if (
+    target === inner ||
+    target.classList.contains('dialkit-panel-wrapper') ||
+    target.classList.contains('dialkit-folder-root') ||
+    target.classList.contains('dialkit-folder-content') ||
+    target.classList.contains('dialkit-folder-inner')
+  ) {
+    return inner;
+  }
 
-  return header;
+  return null;
 }
 
 export function getPanelDragStart(pointerX: number, pointerY: number, panel: HTMLElement): PanelDragStart {

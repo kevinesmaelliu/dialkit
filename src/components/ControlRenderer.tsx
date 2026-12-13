@@ -1,5 +1,6 @@
 import { useContext } from 'react';
 import { DialStore, ControlMeta, DialValue, TransitionConfig } from '../store/DialStore';
+import { buildCopyInstruction, copyText } from '../copy-instruction';
 import { ShortcutContext } from './ShortcutListener';
 import { Folder } from './Folder';
 import { Slider } from './Slider';
@@ -26,10 +27,51 @@ interface ControlRendererProps {
   };
 }
 
+function nestSectionValues(folderPath: string, sectionValues: Record<string, unknown>) {
+  const parts = folderPath.split('.');
+  let nested: Record<string, unknown> = sectionValues;
+  for (let i = parts.length - 1; i >= 0; i -= 1) {
+    nested = { [parts[i]]: nested };
+  }
+  return nested;
+}
+
+function getSectionValues(folderPath: string, values: Record<string, DialValue>) {
+  const prefix = `${folderPath}.`;
+  const sectionValues: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(values)) {
+    if (!key.startsWith(prefix)) continue;
+    const rest = key.slice(prefix.length);
+    const parts = rest.split('.');
+    let cur: Record<string, unknown> = sectionValues;
+    for (let i = 0; i < parts.length; i += 1) {
+      const part = parts[i];
+      if (i === parts.length - 1) {
+        cur[part] = value;
+      } else {
+        const existing = cur[part];
+        if (typeof existing !== 'object' || existing === null || Array.isArray(existing)) {
+          cur[part] = {};
+        }
+        cur = cur[part] as Record<string, unknown>;
+      }
+    }
+  }
+  return nestSectionValues(folderPath, sectionValues);
+}
+
 // Renders a ControlMeta tree with the standard DialKit controls.
 // Shared by the panel and the timeline clip popover.
 export function ControlRenderer({ panelId, controls, values, transitionDuration }: ControlRendererProps) {
   const shortcutCtx = useContext(ShortcutContext);
+  const panelName = DialStore.getPanels('panel').find((panel) => panel.id === panelId)?.name ?? panelId;
+
+  const handleFolderCopy = (folderPath: string, folderLabel: string) => {
+    const sectionPayload = getSectionValues(folderPath, values) as Record<string, DialValue>;
+    void copyText(
+      buildCopyInstruction('useDialKit', `${panelName} / ${folderLabel}`, sectionPayload),
+    );
+  };
 
   const renderControl = (control: ControlMeta) => {
     const value = values[control.path];
@@ -77,7 +119,12 @@ export function ControlRenderer({ panelId, controls, values, transitionDuration 
 
       case 'folder':
         return (
-          <Folder key={control.path} title={control.label} defaultOpen={control.defaultOpen ?? true}>
+          <Folder
+            key={control.path}
+            title={control.label}
+            defaultOpen={control.defaultOpen ?? true}
+            onCopy={() => handleFolderCopy(control.path, control.label)}
+          >
             {control.children?.map(renderControl)}
           </Folder>
         );

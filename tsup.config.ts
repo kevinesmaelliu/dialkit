@@ -110,6 +110,21 @@ export default defineConfig([
     },
     onSuccess: 'node scripts/copy-styles.mjs',
   },
+  // Hover tooltips companion (formerly dialkit-tooltips).
+  {
+    entry: { index: 'src/tooltips/index.ts' },
+    outDir: 'dist/tooltips',
+    format: ['esm', 'cjs'],
+    dts: true,
+    splitting: false,
+    sourcemap: true,
+    external: ['react', 'react-dom'],
+    esbuildOptions(options) {
+      options.banner = {
+        js: '"use client";',
+      };
+    },
+  },
   // Solid build
   {
     entry: { index: 'src/solid/index.ts' },
